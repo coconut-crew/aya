@@ -1,62 +1,84 @@
-# Workspace
+# manifest schema
+
+## root manifest
+
+named `project.aya` at repo root directory
 
 ```yaml
-# "workspace.aya.yaml" at project root
-#	Workspace-level configs. The build directory is placed alongside the file w/ workspace configuration.
+# workspace-level config
 workspace:
-  # Array of paths mapping to package configuration files
-  members:
-    - ""
+    # paths to package manifests
+    members:
+        - "src/package.aya"
 
-  lints:
-    - lints
+    lints:
+        - lints
 
-  # Development dependencies required to work on this project.
-  # Standard dependency declarations
-  dev_dependencies:
-    lints: { version: "0.1.0", github: coconut-crew }
+    dev_dependencies:
+        lints: { version: 0.1.0, github: coconut-crew }
+
+# packages can also be defined here
+packages:
+    # a directory containing a `package.aya`
+    server:
+		path: src/server
+
+    # or inline
+    client:
+        version: 0.1.0
+        dependencies:
+            log: { version: 0.1.0, github: coconut-crew }
+        crates:
+            # a path
+            other:
+                path: src/meow
+                visibility: private
+
+            # or inline
+            root:
+                visibility: private
+                exports:
+                    - "**"
+                needs:
+                    - log/client
 ```
 
-# Package
+## package manifest
+
+Package manifests should have the name `package.aya`
 
 ```yaml
-# "packages/server/package.aya.yaml"
-#	Package-level configuration, completely independent of workspace-level config
-package:
-  # Optional
-  name: server
+name: server
 
-  # Semver is forced here
-  version: "0.1.0"
+# must be semver
+version: 0.1.0
 
-# Standard dependency declaration
 dependencies:
-  log: { version: "0.1.0", github: coconut-crew }
+    log: { version: 0.1.0, github: coconut-crew }
 
 crates:
-  root:
-    path: ""
-    visibility: private
+    root:
+        path: ""
+        visibility: private
 ```
 
-# Crate
+## crate manifest
+
+`crate.aya`
 
 ```yaml
-crate:
-  needs:
-    # No package specified == whatever package this is apart of
+needs:
+    # no package prefix means the current package
     - shared
-
     - richterm/styling
 
-  exports:
-    # Glob exports are supported
+exports:
+    # globs
     - "**"
-
-    # but also exact files
+    # exact files
     - src/main.luau
 ```
 
-## Invariants
+## git package invariants
 
-- Git repos must have `workspace` and `package` be defined in the same place
+- Only one package is allowed to be defined, and it must be defined in `project.aya`
