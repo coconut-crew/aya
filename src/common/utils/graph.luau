@@ -192,33 +192,24 @@ end
 
 const graph = {}
 graph.__index = graph
-export type Identity<NodeT = any, EdgeT = any> = setmetatable<
-	Index,
-	{
-		__index: {
-			get: <T>(self: Identity<NodeT, EdgeT>, id: T) -> Get<T>,
-			set: <T>(self: Identity<NodeT, EdgeT>, id: T, data: Get<T>) -> (),
+export type Identity<NodeT = any, EdgeT = any> = setmetatable<Index, {
+	__index: {
+		get: <T>(self: Identity<NodeT, EdgeT>, id: T) -> Get<T>,
+		set: <T>(self: Identity<NodeT, EdgeT>, id: T, data: Get<T>) -> (),
 
-			node: (self: Identity<NodeT, EdgeT>, data: NodeT) -> Node<NodeT>,
+		node: (self: Identity<NodeT, EdgeT>, data: NodeT) -> Node<NodeT>,
 
-			delete_node: (self: Identity<NodeT, EdgeT>, id: Node<NodeT>) -> (),
+		delete_node: (self: Identity<NodeT, EdgeT>, id: Node<NodeT>) -> (),
 
-			edge: (
-				self: Identity<NodeT, EdgeT>,
-				src: Node<NodeT>,
-				tgt: Node<NodeT>,
-				data: EdgeT
-			) -> Edge<EdgeT>,
+		edge: (self: Identity<NodeT, EdgeT>, src: Node<NodeT>, tgt: Node<NodeT>, data: EdgeT) -> Edge<EdgeT>,
 
-			delete_edge: (self: Identity<NodeT, EdgeT>, id: Edge<EdgeT>) -> (),
+		delete_edge: (self: Identity<NodeT, EdgeT>, id: Edge<EdgeT>) -> (),
 
-			edges: (
-				self: Identity<NodeT, EdgeT>,
-				from: Node<NodeT>
-			) -> () -> (Node<NodeT>, NodeT, EdgeT, Edge<EdgeT>),
-		},
-	}
->
+		edges: (self: Identity<NodeT, EdgeT>, from: Node<NodeT>) -> () -> (Node<NodeT>, NodeT, EdgeT, Edge<EdgeT>),
+
+		incoming: (self: Identity<NodeT, EdgeT>, to: Node<NodeT>) -> () -> (Node<NodeT>, NodeT, EdgeT, Edge<EdgeT>),
+	},
+}>
 
 const function constructor<NodeT, EdgeT>(): Identity<NodeT, EdgeT>
 	return setmetatable(index_new(), graph :: any)
@@ -250,6 +241,27 @@ function graph.edges(self: Index, from: i24)
 
 		const edge_id = id_pair_new(from, tgt)
 		return tgt, payloads[tgt], payloads[edge_id], edge_id
+	end
+
+	return iter
+end
+
+function graph.incoming(self: Index, to: i24)
+	const payloads = self.payloads
+
+	-- cloned for the same reason as in edges
+	const dense = table.clone(self.edge_targets[to].dense)
+	local idx = #dense + 1
+
+	const function iter(): ...any
+		idx -= 1
+		const src = dense[idx]
+		if not src then
+			return
+		end
+
+		const edge_id = id_pair_new(src, to)
+		return src, payloads[src], payloads[edge_id], edge_id
 	end
 
 	return iter

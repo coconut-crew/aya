@@ -24,8 +24,7 @@ type function _CombineTableAndSetIndexer(a: type, b: type, value: type, idx: typ
 
 	return types.newtable(t :: any, { index = idx, readresult = value, writeresult = value })
 end
-export type CombineTableAndSetIndexer<a, b, value = never, idx = number> =
-	_CombineTableAndSetIndexer<a, b, value, idx>
+export type CombineTableAndSetIndexer<a, b, value = never, idx = number> = _CombineTableAndSetIndexer<a, b, value, idx>
 
 type function _CombineTables(a: type, others: type)
 	local output = types.copy(a)
@@ -91,6 +90,29 @@ export type function TaggedUnionToCallbackOverload(union: type, discriminator: t
 	end
 
 	return types.intersectionof(table.unpack(overloads))
+end
+
+export type function TaggedUnionDispatchTable(union: type, discriminator: type, fn: type)
+	const dispatch_tbl = types.newtable()
+
+	const fn_params = fn:parameters()
+	const params_head, params_tail = fn_params.head or {}, fn_params.tail
+
+	for _, component in union:components() do
+		const dispatch = types.copy(fn)
+		const cloned_head = table.clone(params_head)
+
+		table.insert(cloned_head, 1, component)
+
+		dispatch:setparameters(cloned_head, params_tail)
+
+		const kind = component:readproperty(discriminator)
+		assert(kind)
+
+		dispatch_tbl:setproperty(kind, dispatch)
+	end
+
+	return dispatch_tbl
 end
 
 export type function NarrowTaggedUnion(union: type, discriminator: type, which: type)
@@ -385,9 +407,7 @@ export type function DeepTableMerge(a: type, b: type)
 				output:setreadproperty(key, merged)
 			end
 		else -- if existing ~= read then
-			error(
-				`cannot merge prop {key:value()} of type '{read.tag}' with existing type '{existing.tag}'`
-			)
+			error(`cannot merge prop {key:value()} of type '{read.tag}' with existing type '{existing.tag}'`)
 		end
 	end
 	return output

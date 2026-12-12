@@ -274,3 +274,52 @@ test.suite("graph:edges", function(suite)
 		end
 	)
 end)
+
+test.suite("graph:incoming", function(suite)
+	-- { [source node]: { source data, edge data, edge id } }
+	const function collect_incoming(target: Graph, to: Node): { [Node]: { any } }
+		const seen: { [Node]: { any } } = {}
+		for src, src_data, edge_data, edge_id in target:incoming(to) do
+			seen[src] = { src_data, edge_data, edge_id }
+		end
+
+		return seen
+	end
+
+	suite:case("yields each incoming edge with its source and data", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		const a = target:node("a")
+		const b = target:node("b")
+		const c = target:node("c")
+		const ba = target:edge(b, a, "b->a")
+		const ca = target:edge(c, a, "c->a")
+		target:edge(a, b, "a->b")
+
+		t.eq(collect_incoming(target, a), {
+			[b] = { "b", "b->a", ba },
+			[c] = { "c", "c->a", ca },
+		})
+	end)
+
+	suite:case("yields nothing for a node without incoming edges", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		const a = target:node("a")
+		const b = target:node("b")
+		target:edge(a, b, "a->b")
+
+		t.eq(collect_incoming(target, a), {})
+	end)
+
+	suite:case("stops yielding a source once its node is deleted", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		const a = target:node("a")
+		const b = target:node("b")
+		const c = target:node("c")
+		target:edge(b, a, "b->a")
+		const ca = target:edge(c, a, "c->a")
+
+		target:delete_node(b)
+
+		t.eq(collect_incoming(target, a), { [c] = { "c", "c->a", ca } })
+	end)
+end)
