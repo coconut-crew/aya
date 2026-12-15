@@ -1,0 +1,15 @@
+[package]
+name = "ayapkg-registry-server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+reqwest = { version = "0.13.5", features = ["gzip", "zstd"] }
+rocket = "0.5.4"
+rust-s3 = "0.39.0"
+semver = "1.0.28"
+serde = "1.0.229"
+thiserror = "2.0.21"
+tokio = "1.54.1"
+yaml_serde = "0.10.7"
