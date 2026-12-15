@@ -1,12 +1,9 @@
-const build = require("@src/build/cmds/build")
 const cli_parser = require("@pkg/cli_parser")
-const configure = require("@src/build/cmds/configure")
 const edit_config = require("@src/config/cmds/edit_config")
 const install = require("@src/pkg/cmds/install")
 const process = require("@std/process")
 
-const cmd, flag, positional, tpath =
-	cli_parser.command, cli_parser.flag, cli_parser.positional, cli_parser.tpath
+const cmd, flag, positional, tpath = cli_parser.command, cli_parser.flag, cli_parser.positional, cli_parser.tpath
 
 const function add_help(cli)
 	flag(cli.help, { "h" })
@@ -54,21 +51,14 @@ const function cli(args: { string })
 			install(pkg_install.workspace or process.cwd())
 		end
 
-		print(
-			cli_parser.help_screen(
-				if pkg_install then entry.pkg.install else entry.pkg,
-				help_config
-			)
-		)
+		print(cli_parser.help_screen(if pkg_install then entry.pkg.install else entry.pkg, help_config))
 		return
 	end
 
 	const make = parsed.make
 	if make then
 		if make.build and not make.build.help then
-			build()
 		elseif make.configure and not make.configure.help then
-			configure()
 		else
 			print(cli_parser.help_screen(entry.make, help_config))
 		end
