@@ -3,3 +3,7 @@
 /build
 /release
 *.local*
+
+**/node_modules/
+**/out/**
+*.vsix

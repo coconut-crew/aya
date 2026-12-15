@@ -1,0 +1,13 @@
+{
+	"compilerOptions": {
+		"module": "nodenext",
+		"target": "es2022",
+		"lib": ["es2022"],
+		"rootDir": "src",
+		"outDir": "out",
+		"sourceMap": true,
+		"strict": true,
+		"types": ["node", "vscode"]
+	},
+	"include": ["src"]
+}

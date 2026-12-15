@@ -1,0 +1,61 @@
+{
+	"name": "aya",
+	"displayName": "Aya",
+	"description": "aya vscode extension",
+	"version": "0.0.0",
+	"publisher": "coconut-crew",
+	"private": true,
+	"engines": {
+		"vscode": "^1.100.0"
+	},
+	"main": "./out/index.js",
+	"activationEvents": [
+		"workspaceContains:**/project.aya"
+	],
+	"scripts": {
+		"compile": "tsc -p .",
+		"watch": "tsc -watch -p ."
+	},
+	"devDependencies": {
+		"@types/node": "^22.20.8",
+		"@types/vscode": "~1.100.0",
+		"typescript": "^7.0.2"
+	},
+	"contributes": {
+		"commands": [
+			{
+				"command": "aya.build",
+				"title": "Build",
+				"category": "aya"
+			},
+			{
+				"command": "aya.configure",
+				"title": "Configure",
+				"category": "aya"
+			}
+		],
+		"languages": [
+			{
+				"id": "yaml",
+				"extensions": [
+					".aya"
+				]
+			}
+		],
+		"configuration": {
+			"title": "Aya",
+			"properties": {
+				"aya.executable": {
+					"type": "string",
+					"default": "aya",
+					"scope": "machine-overridable"
+				},
+				"aya.build.clear_output_on_build": {
+					"type": "boolean",
+					"default": true,
+					"description": "clear build output each time you build"
+				}
+			}
+		}
+	}
+}

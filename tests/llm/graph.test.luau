@@ -323,3 +323,84 @@ test.suite("graph:incoming", function(suite)
 		t.eq(collect_incoming(target, a), { [c] = { "c", "c->a", ca } })
 	end)
 end)
+
+test.suite("graph:postorder", function(suite)
+	-- { [node]: position in order }
+	const function positions(order: { Node }): { [Node]: number }
+		const result: { [Node]: number } = {}
+		for position, node in order do
+			result[node] = position
+		end
+
+		return result
+	end
+
+	suite:case("lists a node shared by two paths once, before every node that reaches it", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		const top = target:node("top")
+		const left = target:node("left")
+		const right = target:node("right")
+		const bottom = target:node("bottom")
+		target:edge(top, left, "top->left")
+		target:edge(top, right, "top->right")
+		target:edge(left, bottom, "left->bottom")
+		target:edge(right, bottom, "right->bottom")
+
+		const order = target:postorder({ top })
+		const position = positions(order)
+
+		t.eq(#order, 4)
+		t.that(position[bottom] < position[left])
+		t.that(position[bottom] < position[right])
+		t.that(position[left] < position[top])
+		t.that(position[right] < position[top])
+	end)
+
+	suite:case("leaves out nodes the roots don't reach", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		const a = target:node("a")
+		const b = target:node("b")
+		const above = target:node("above")
+		target:node("unconnected")
+		target:edge(a, b, "a->b")
+		target:edge(above, a, "above->a")
+
+		t.eq(target:postorder({ a }), { b, a })
+	end)
+
+	suite:case("lists nodes reached from several roots once", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		const a = target:node("a")
+		const b = target:node("b")
+		const shared = target:node("shared")
+		target:edge(a, shared, "a->shared")
+		target:edge(b, shared, "b->shared")
+
+		const order = target:postorder({ a, b })
+
+		t.eq(#order, 3)
+		t.eq(order[1], shared)
+	end)
+
+	suite:case("lists every node of a cycle once", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		const a = target:node("a")
+		const b = target:node("b")
+		const c = target:node("c")
+		target:edge(a, b, "a->b")
+		target:edge(b, c, "b->c")
+		target:edge(c, a, "c->a")
+
+		const order = target:postorder({ a })
+
+		table.sort(order)
+		t.eq(order, { a, b, c })
+	end)
+
+	suite:case("lists nothing for no roots", function(t)
+		const target: Graph = graph.new<<string, string>>()
+		target:node("a")
+
+		t.eq(target:postorder({}), {})
+	end)
+end)

@@ -1,18 +1,17 @@
 const crypto = require("@lute/crypto")
 const to_hex = require("@src/common/utils/to_hex")
 
+type HashableValue = string | boolean | number | HashableTable
+type HashableTable = { read [string]: HashableValue } | { read [number]: HashableValue }
+
 const table_hashing = {}
 
-function table_hashing.hash_str_array(input: { string }): string
-	const concatenated = table.concat(input, "\0")
+function table_hashing.hash(input: HashableTable): string
+	const entries: { [string | number]: HashableValue } = input :: any
 
-	return to_hex.string(crypto.digest(crypto.hash.blake2b256, concatenated))
-end
+	const keys: { string | number } = {}
 
-function table_hashing.hash_str_dictionary(input: { [string]: string }): string
-	const keys = {}
-
-	for key in input do
+	for key in entries do
 		table.insert(keys, key)
 	end
 
@@ -21,8 +20,21 @@ function table_hashing.hash_str_dictionary(input: { [string]: string }): string
 	const contents = {}
 
 	for _, key in keys do
-		table.insert(contents, key)
-		table.insert(contents, input[key])
+		table.insert(contents, type(key))
+		table.insert(contents, tostring(key))
+
+		const value = entries[key]
+
+		table.insert(contents, type(value))
+
+		if type(value) == "table" then
+			table.insert(contents, table_hashing.hash(value))
+		elseif type(value) == "string" then
+			table.insert(contents, tostring(#value))
+			table.insert(contents, value)
+		elseif type(value) == "number" or type(value) == "boolean" then
+			table.insert(contents, tostring(value))
+		end
 	end
 
 	const concatenated = table.concat(contents, "\0")

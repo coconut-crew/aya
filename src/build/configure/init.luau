@@ -1,5 +1,5 @@
 const configure = {}
 
-function configure.init() end
+function configure.evaluate() end
 
 return table.freeze(configure)
