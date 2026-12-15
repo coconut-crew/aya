@@ -1,0 +1,3 @@
+[workspace]
+members = ["aya/pkg_registry"]
+resolver = "3"

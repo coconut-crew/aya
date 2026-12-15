@@ -1,9 +1,8 @@
-/Packages
-/pkgs
-/build
 /release
-*.local*
-
+/aya/client/pkgs
+/aya/client/build
+**/target/
 **/node_modules/
 **/out/**
 *.vsix
+*.local*
