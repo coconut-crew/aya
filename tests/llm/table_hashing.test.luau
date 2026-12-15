@@ -14,58 +14,52 @@ end
 
 test.suite("table_hashing.hash_str_array", function(suite)
 	suite:case("hashes equal arrays the same", function(t)
-		t.eq(table_hashing.hash_str_array({ "a", "b" }), table_hashing.hash_str_array({ "a", "b" }))
+		t.eq(table_hashing.hash({ "a", "b" }), table_hashing.hash({ "a", "b" }))
 	end)
 
 	suite:case("depends on element order", function(t)
-		t.neq(table_hashing.hash_str_array({ "a", "b" }), table_hashing.hash_str_array({ "b", "a" }))
+		t.neq(table_hashing.hash({ "a", "b" }), table_hashing.hash({ "b", "a" }))
 	end)
 
 	suite:case("keeps element boundaries apart", function(t)
-		t.neq(table_hashing.hash_str_array({ "ab", "c" }), table_hashing.hash_str_array({ "a", "bc" }))
+		t.neq(table_hashing.hash({ "ab", "c" }), table_hashing.hash({ "a", "bc" }))
 	end)
 end)
 
 test.suite("table_hashing.hash_dictionary", function(suite)
 	suite:case("ignores insertion order", function(t)
-		t.eq(
-			table_hashing.hash_dictionary(numbered_entries(false)),
-			table_hashing.hash_dictionary(numbered_entries(true))
-		)
+		t.eq(table_hashing.hash(numbered_entries(false)), table_hashing.hash(numbered_entries(true)))
 	end)
 
 	suite:case("changes when a value changes", function(t)
-		t.neq(table_hashing.hash_dictionary({ mode = "debug" }), table_hashing.hash_dictionary({ mode = "release" }))
+		t.neq(table_hashing.hash({ mode = "debug" }), table_hashing.hash({ mode = "release" }))
 	end)
 
 	suite:case("changes when a key changes", function(t)
-		t.neq(table_hashing.hash_dictionary({ mode = "debug" }), table_hashing.hash_dictionary({ kind = "debug" }))
+		t.neq(table_hashing.hash({ mode = "debug" }), table_hashing.hash({ kind = "debug" }))
 	end)
 
 	suite:case("keeps keys and string values apart", function(t)
-		t.neq(table_hashing.hash_dictionary({ a = "bc" }), table_hashing.hash_dictionary({ ab = "c" }))
+		t.neq(table_hashing.hash({ a = "bc" }), table_hashing.hash({ ab = "c" }))
 	end)
 
 	suite:case("keeps keys and number values apart", function(t)
-		t.neq(table_hashing.hash_dictionary({ a = 15 }), table_hashing.hash_dictionary({ a1 = 5 }))
+		t.neq(table_hashing.hash({ a = 15 }), table_hashing.hash({ a1 = 5 }))
 	end)
 
 	suite:case("distinguishes values of different types", function(t)
-		t.neq(table_hashing.hash_dictionary({ a = "1" }), table_hashing.hash_dictionary({ a = 11 }))
-		t.neq(table_hashing.hash_dictionary({ a = true }), table_hashing.hash_dictionary({ a = "true" }))
+		t.neq(table_hashing.hash({ a = "1" }), table_hashing.hash({ a = 11 }))
+		t.neq(table_hashing.hash({ a = true }), table_hashing.hash({ a = "true" }))
 	end)
 
 	suite:case("changes when a nested value changes", function(t)
-		t.neq(
-			table_hashing.hash_dictionary({ target = { os = "linux" } }),
-			table_hashing.hash_dictionary({ target = { os = "windows" } })
-		)
+		t.neq(table_hashing.hash({ target = { os = "linux" } }), table_hashing.hash({ target = { os = "windows" } }))
 	end)
 
 	suite:case("ignores insertion order in nested dictionaries", function(t)
 		t.eq(
-			table_hashing.hash_dictionary({ nested = numbered_entries(false) }),
-			table_hashing.hash_dictionary({ nested = numbered_entries(true) })
+			table_hashing.hash({ nested = numbered_entries(false) }),
+			table_hashing.hash({ nested = numbered_entries(true) })
 		)
 	end)
 end)

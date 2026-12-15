@@ -15,9 +15,14 @@ const function collect_variables(
 			kind = "descendant_of",
 			crate = condition.crate,
 		}
-	else
-		return collect_variables(condition, variables)
+	elseif condition.kind == "not" then
+		collect_variables(condition.term, variables)
+	elseif condition.kind == "all" or condition.kind == "any" then
+		for _, inner in condition.terms do
+			collect_variables(inner, variables)
+		end
 	end
+
 	return variables
 end
 

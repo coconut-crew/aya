@@ -21,8 +21,6 @@ export type TermVariable = | { kind: "descendant_of", crate: CrateId } | { kind:
 
 export type Subject = {
 	crate: CrateId,
-
-	ancestors: { CrateId },
 	ancestor_set: { [CrateId]: true },
 
 	attributes: Attributes,
@@ -33,6 +31,12 @@ export type Crate = {
 	dependencies: { CrateId },
 	format: Format,
 	singleton: boolean?,
+}
+
+export type Unit = {
+	subject: Subject,
+	artifacts: { Artifact },
+	dependencies: { Unit },
 }
 
 export type Rule =
@@ -71,7 +75,7 @@ export type Invocation = {
 	inputs: { [Format]: { ArtifactHash } },
 
 	tool: ArtifactHash,
-	tool_dependencies: { ArtifactHash },
+	tool_dependencies: { [ArtifactHash]: true? },
 }
 
 export type SourceArtifact = {
@@ -94,7 +98,7 @@ export type Artifact = SourceArtifact | BuiltArtifact
 
 export type BuildGraph = {
 	artifacts: { [ArtifactHash]: Artifact },
-	targets: { [CrateId]: { ArtifactHash } },
+	targets: { [CrateId]: { [ArtifactHash]: true? } },
 }
 
 return nil
