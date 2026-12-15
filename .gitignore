@@ -1,6 +1,6 @@
 /release
-/aya/client/pkgs
-/aya/client/build
+/aya/cli/pkgs
+/aya/cli/build
 **/target/
 **/node_modules/
 **/out/**
