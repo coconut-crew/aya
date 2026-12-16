@@ -1,0 +1,9 @@
+{
+	"extends": "@docusaurus/tsconfig",
+	"compilerOptions": {
+		"baseUrl": null,
+		"paths": { "@site/*": ["./*"] },
+		"strict": true
+	},
+	"exclude": [".docusaurus", "build"]
+}

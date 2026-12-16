@@ -10,6 +10,13 @@
 			],
 			"outFiles": ["${workspaceFolder}/editors/vscode/out/**/*.js"],
 			"preLaunchTask": "npm: compile - vscode-extension"
+		},
+		{
+			"name": "docs dev server",
+			"type": "node-terminal",
+			"request": "launch",
+			"command": "npm start",
+			"cwd": "${workspaceFolder}/aya/docs"
 		}
 	]
 }

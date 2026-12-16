@@ -1,8 +1,7 @@
 /release
-/aya/cli/pkgs
-/aya/cli/build
-**/target/
-**/node_modules/
-**/out/**
-*.vsix
+
 *.local*
+.ds_store
+
+.env
+.env.production

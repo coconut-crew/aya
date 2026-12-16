@@ -1,0 +1,24 @@
+.navbar-github::before,
+.navbar-discord::before,
+.repo::before {
+	content: "";
+	display: block;
+	width: 1.5rem;
+	height: 1.5rem;
+	background-color: currentColor;
+	mask: center / contain no-repeat;
+}
+
+.navbar-github::before,
+.repo::before {
+	mask-image: url("~simple-icons/icons/github.svg");
+}
+
+.repo::before {
+	width: 2rem;
+	height: 2rem;
+}
+
+.navbar-discord::before {
+	mask-image: url("~simple-icons/icons/discord.svg");
+}

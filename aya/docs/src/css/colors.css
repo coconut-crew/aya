@@ -1,0 +1,49 @@
+@import "@catppuccin/palette/css/catppuccin.css";
+
+:root {
+	--ifm-color-primary: var(--ctp-latte-mauve);
+	--ifm-background-color: var(--ctp-latte-base);
+	--ifm-background-surface-color: var(--ctp-latte-mantle);
+	--ifm-navbar-background-color: var(--ctp-latte-crust);
+	--ifm-navbar-search-input-background-color: var(--ctp-latte-base);
+	--ifm-font-color-base: var(--ctp-latte-text);
+	--docusaurus-highlighted-code-line-bg: var(--ctp-latte-surface0);
+
+	--ifm-color-emphasis-100: var(--ctp-latte-mantle);
+	--ifm-color-emphasis-200: var(--ctp-latte-crust);
+	--ifm-color-emphasis-300: var(--ctp-latte-surface0);
+	--ifm-color-emphasis-400: var(--ctp-latte-surface1);
+	--ifm-color-emphasis-500: var(--ctp-latte-surface2);
+	--ifm-color-emphasis-600: var(--ctp-latte-overlay1);
+	--ifm-color-emphasis-700: var(--ctp-latte-subtext0);
+	--ifm-color-emphasis-800: var(--ctp-latte-subtext1);
+	--ifm-color-emphasis-900: var(--ctp-latte-text);
+
+	--ifm-color-primary-dark: color-mix(in srgb, var(--ifm-color-primary) 90%, black);
+	--ifm-color-primary-darker: color-mix(in srgb, var(--ifm-color-primary) 85%, black);
+	--ifm-color-primary-darkest: color-mix(in srgb, var(--ifm-color-primary) 70%, black);
+	--ifm-color-primary-light: color-mix(in srgb, var(--ifm-color-primary) 90%, white);
+	--ifm-color-primary-lighter: color-mix(in srgb, var(--ifm-color-primary) 85%, white);
+	--ifm-color-primary-lightest: color-mix(in srgb, var(--ifm-color-primary) 70%, white);
+	--ifm-code-font-size: 95%;
+}
+
+[data-theme="dark"] {
+	--ifm-color-primary: var(--ctp-mocha-mauve);
+	--ifm-background-color: var(--ctp-mocha-base);
+	--ifm-background-surface-color: var(--ctp-mocha-mantle);
+	--ifm-navbar-background-color: var(--ctp-mocha-crust);
+	--ifm-navbar-search-input-background-color: var(--ctp-mocha-surface1);
+	--ifm-font-color-base: var(--ctp-mocha-text);
+	--docusaurus-highlighted-code-line-bg: var(--ctp-mocha-surface0);
+
+	--ifm-color-emphasis-100: var(--ctp-mocha-surface0);
+	--ifm-color-emphasis-200: var(--ctp-mocha-surface1);
+	--ifm-color-emphasis-300: var(--ctp-mocha-surface2);
+	--ifm-color-emphasis-400: var(--ctp-mocha-overlay0);
+	--ifm-color-emphasis-500: var(--ctp-mocha-overlay1);
+	--ifm-color-emphasis-600: var(--ctp-mocha-overlay2);
+	--ifm-color-emphasis-700: var(--ctp-mocha-subtext0);
+	--ifm-color-emphasis-800: var(--ctp-mocha-subtext1);
+	--ifm-color-emphasis-900: var(--ctp-mocha-text);
+}
