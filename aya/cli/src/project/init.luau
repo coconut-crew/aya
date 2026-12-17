@@ -59,10 +59,14 @@ function project.build_dir(): path.Pathlike
 	return anchor_build_dir
 end
 
-function project.workspace_config() end
+function project.structure()
+	if not anchor_workspace_dir then
+		return exit("ASSERTION_FAILED", "expected anchors to be loaded")
+	end
 
-function project.pkgs() end
+	-- step 1. load workspace manifest
 
-function project.crates() end
+	-- step 2. load
+end
 
 return table.freeze(project)

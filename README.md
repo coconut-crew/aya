@@ -68,7 +68,7 @@ A tool designed to integrate Aya projects into Roblox. Intends to support:
 - Modular `.rbxl`s (a dependency can say, "put a remote named `JABBY_RELIABLE_REMOTE` in ReplicatedStorage")
 - Rojo building and syncing
 
-## Aya Iac (pending name)
+## Infrared
 
 - Deploys Roblox games
 - Manages active Roblox games

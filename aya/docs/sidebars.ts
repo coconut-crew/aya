@@ -8,7 +8,7 @@ const sidebars: SidebarsConfig = Object.fromEntries(
 		"test",
 		"format",
 		"compose",
-		"iac",
+		"infrared",
 		"editors",
 		"reference",
 		"contributing",

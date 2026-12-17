@@ -1,28 +1,28 @@
 const filter_keys = require("@src/common/utils/filter_keys")
 const rules = require("@src/build/configure/rules")
 const table_hashing = require("@src/common/utils/table_hashing")
-const tys = require("@src/build/configure/tys")
+const configure_tys = require("@src/build/configure/configure_tys")
 const unit = require("@src/build/configure/unit")
 
 type EvaluationCtx = {
-	config: tys.Config,
-	tracked_ancestors: { [tys.CrateId]: true? },
+	config: configure_tys.Config,
+	tracked_ancestors: { [configure_tys.CrateId]: true? },
 
-	units: { [tys.UnitHash]: tys.Unit },
-	in_progress: { [tys.UnitHash]: true? },
+	units: { [configure_tys.UnitHash]: configure_tys.Unit },
+	in_progress: { [configure_tys.UnitHash]: true? },
 
-	artifacts: { [tys.ArtifactHash]: tys.Artifact },
+	artifacts: { [configure_tys.ArtifactHash]: configure_tys.Artifact },
 }
 
-const function assert_crate(config: tys.Config, id: tys.CrateId): tys.Crate
+const function assert_crate(config: configure_tys.Config, id: configure_tys.CrateId): configure_tys.Crate
 	return assert(config.crates[id], `unknown crate {id}`)
 end
 
 const function reachable(
-	config: tys.Config,
-	crate: tys.CrateId,
-	seen: { [tys.CrateId]: true }?
-): { [tys.CrateId]: true }
+	config: configure_tys.Config,
+	crate: configure_tys.CrateId,
+	seen: { [configure_tys.CrateId]: true }?
+): { [configure_tys.CrateId]: true }
 	seen = seen or {}
 	if seen[crate] then
 		return seen
@@ -36,8 +36,12 @@ const function reachable(
 	return seen
 end
 
-const function singleton_subject(ctx: EvaluationCtx, crate: tys.CrateId, root: tys.Subject): tys.Subject
-	const ancestors: { [tys.CrateId]: true } = {}
+const function singleton_subject(
+	ctx: EvaluationCtx,
+	crate: configure_tys.CrateId,
+	root: configure_tys.Subject
+): configure_tys.Subject
+	const ancestors: { [configure_tys.CrateId]: true } = {}
 	for above in reachable(ctx.config, root.crate) do
 		if ctx.tracked_ancestors[above] and above ~= crate and reachable(ctx.config, above)[crate] then
 			ancestors[above] = true
@@ -47,7 +51,7 @@ const function singleton_subject(ctx: EvaluationCtx, crate: tys.CrateId, root: t
 	return { crate = crate, ancestor_set = ancestors, attributes = root.attributes }
 end
 
-const function ancestors_below(ctx: EvaluationCtx, subject: tys.Subject): { [tys.CrateId]: true }
+const function ancestors_below(ctx: EvaluationCtx, subject: configure_tys.Subject): { [configure_tys.CrateId]: true }
 	if not ctx.tracked_ancestors[subject.crate] then
 		return subject.ancestor_set
 	end
@@ -61,19 +65,19 @@ const evaluate = {}
 
 function evaluate.add_build_step(
 	ctx: EvaluationCtx,
-	current: tys.Unit,
-	step_id: tys.BuildStepId,
-	attributes: tys.Attributes
+	current: configure_tys.Unit,
+	step_id: configure_tys.BuildStepId,
+	attributes: configure_tys.Attributes
 )
 	const step = ctx.config.build_steps[step_id]
 	const tool = evaluate.visit_root(ctx, step.implementer, ctx.config.tool_profile)
 
-	const inputs: { [tys.Format]: { tys.ArtifactHash } } = {}
+	const inputs: { [configure_tys.Format]: { configure_tys.ArtifactHash } } = {}
 	for format, scope in step.relevant_dependencies or {} do
 		inputs[format] = unit.inputs(current, step_id, format, scope == "transitive")
 	end
 
-	const invocation: tys.Invocation = {
+	const invocation: configure_tys.Invocation = {
 		artifact = unit.latest(current).hash,
 		build_step = step_id,
 		attributes = filter_keys(attributes, step.relevant_attributes),
@@ -82,7 +86,7 @@ function evaluate.add_build_step(
 		tool_dependencies = unit.dependency_hashes(tool),
 	}
 
-	const artifact: tys.BuiltArtifact = {
+	const artifact: configure_tys.BuiltArtifact = {
 		kind = "built",
 		hash = table_hashing.hash(invocation :: any),
 		crate = current.subject.crate,
@@ -94,12 +98,20 @@ function evaluate.add_build_step(
 	table.insert(current.artifacts, artifact)
 end
 
-function evaluate.visit_root(ctx: EvaluationCtx, crate: tys.CrateId, attributes: tys.Attributes): tys.Unit
-	const subject: tys.Subject = { crate = crate, ancestor_set = {}, attributes = attributes }
+function evaluate.visit_root(
+	ctx: EvaluationCtx,
+	crate: configure_tys.CrateId,
+	attributes: configure_tys.Attributes
+): configure_tys.Unit
+	const subject: configure_tys.Subject = { crate = crate, ancestor_set = {}, attributes = attributes }
 	return evaluate.visit_unit(ctx, subject, subject)
 end
 
-function evaluate.visit_unit(ctx: EvaluationCtx, passed: tys.Subject, root: tys.Subject): tys.Unit
+function evaluate.visit_unit(
+	ctx: EvaluationCtx,
+	passed: configure_tys.Subject,
+	root: configure_tys.Subject
+): configure_tys.Unit
 	const crate = assert_crate(ctx.config, passed.crate)
 	const subject = if crate.singleton then singleton_subject(ctx, passed.crate, root) else passed
 
@@ -112,7 +124,7 @@ function evaluate.visit_unit(ctx: EvaluationCtx, passed: tys.Subject, root: tys.
 	assert(not ctx.in_progress[hash], `{subject.crate} depends on itself, a build step may need its own output`)
 	ctx.in_progress[hash] = true
 
-	const source: tys.SourceArtifact = {
+	const source: configure_tys.SourceArtifact = {
 		kind = "source",
 		hash = table_hashing.hash({ source = subject.crate }),
 		crate = subject.crate,
@@ -121,7 +133,7 @@ function evaluate.visit_unit(ctx: EvaluationCtx, passed: tys.Subject, root: tys.
 	}
 	ctx.artifacts[source.hash] = source
 
-	const current: tys.Unit = { subject = subject, artifacts = { source }, dependencies = {} }
+	const current: configure_tys.Unit = { subject = subject, artifacts = { source }, dependencies = {} }
 	const attributes, steps = rules.apply(ctx.config, subject, crate.format)
 
 	const ancestors = ancestors_below(ctx, subject)
@@ -139,7 +151,7 @@ function evaluate.visit_unit(ctx: EvaluationCtx, passed: tys.Subject, root: tys.
 	return current
 end
 
-function evaluate.config(config: tys.Config): tys.BuildGraph
+function evaluate.config(config: configure_tys.Config): configure_tys.BuildGraph
 	const ctx: EvaluationCtx = {
 		config = config,
 		tracked_ancestors = rules.tracked_ancestors(config.rules),
@@ -150,7 +162,7 @@ function evaluate.config(config: tys.Config): tys.BuildGraph
 		artifacts = {},
 	}
 
-	const targets: { [tys.CrateId]: { [tys.ArtifactHash]: true? } } = {}
+	const targets: { [configure_tys.CrateId]: { [configure_tys.ArtifactHash]: true? } } = {}
 	for _, root in config.roots do
 		const root_unit = evaluate.visit_root(ctx, root, config.profile)
 		const hashes = unit.dependency_hashes(root_unit)

@@ -1,13 +1,13 @@
 const term = require("@src/build/configure/rules/term")
-const tys = require("@src/build/configure/tys")
+const configure_tys = require("@src/build/configure/configure_tys")
 const table_hashing = require("@src/common/utils/table_hashing")
 const type_fns = require("@vendor/type_fns")
 
 type ApplyCtx = {
-	steps: { [tys.BuildStepId]: tys.BuildStep },
-	added: { tys.BuildStepId },
+	steps: { [configure_tys.BuildStepId]: configure_tys.BuildStep },
+	added: { configure_tys.BuildStepId },
 
-	subject: tys.Subject,
+	subject: configure_tys.Subject,
 }
 
 --[[
@@ -17,7 +17,7 @@ type ApplyCtx = {
 	I have better things to be doing than refactoring an algorithm like that.
 ]]
 -- format changes follow from each step's formats; steps that keep the format stay in rule order
-const function order_by_format(ctx: ApplyCtx, fmt: tys.Format): { string }
+const function order_by_format(ctx: ApplyCtx, fmt: configure_tys.Format): { string }
 	const ordered: { string } = {}
 	while #ordered < #ctx.added do
 		local changes_fmt: string? = nil
@@ -48,7 +48,7 @@ const function order_by_format(ctx: ApplyCtx, fmt: tys.Format): { string }
 	return ordered
 end
 
-const rule_dispatch: type_fns.TaggedUnionDispatchTable<tys.Rule, "kind", (ctx: ApplyCtx) -> ()> = {
+const rule_dispatch: type_fns.TaggedUnionDispatchTable<configure_tys.Rule, "kind", (ctx: ApplyCtx) -> ()> = {
 	add_build_step = function(rule, ctx)
 		assert(ctx.steps[rule.step], `unknown build step {rule.step}`)
 		if table.find(ctx.added, rule.step) then
@@ -66,10 +66,10 @@ const rule_dispatch: type_fns.TaggedUnionDispatchTable<tys.Rule, "kind", (ctx: A
 const rules = {}
 
 function rules.apply(
-	config: tys.Config,
-	subject: tys.Subject,
-	format: tys.Format
-): (tys.Attributes, { tys.BuildStepId })
+	config: configure_tys.Config,
+	subject: configure_tys.Subject,
+	format: configure_tys.Format
+): (configure_tys.Attributes, { configure_tys.BuildStepId })
 	const ctx: ApplyCtx = {
 		steps = config.build_steps,
 		added = {},
@@ -99,8 +99,8 @@ function rules.apply(
 	return ctx.subject.attributes, order_by_format(ctx, config.crates[ctx.subject.crate].format)
 end
 
-function rules.tracked_ancestors(rule_set: tys.RuleSet): { [tys.CrateId]: true? }
-	const tracked: { [tys.CrateId]: true? } = {}
+function rules.tracked_ancestors(rule_set: configure_tys.RuleSet): { [configure_tys.CrateId]: true? }
+	const tracked: { [configure_tys.CrateId]: true? } = {}
 
 	for _, rule in rule_set do
 		for _, variable in term.variables(rule.when) do
