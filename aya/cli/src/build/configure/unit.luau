@@ -1,6 +1,10 @@
-const tys = require("@src/build/configure/tys")
+const configure_tys = require("@src/build/configure/configure_tys")
 
-const function hash_at(self: tys.Unit, reader: tys.BuildStepId, format: tys.Format): tys.ArtifactHash
+const function hash_at(
+	self: configure_tys.Unit,
+	reader: configure_tys.BuildStepId,
+	format: configure_tys.Format
+): configure_tys.ArtifactHash
 	for index = #self.artifacts, 1, -1 do
 		const artifact = self.artifacts[index]
 		if artifact.format == format then
@@ -12,7 +16,11 @@ const function hash_at(self: tys.Unit, reader: tys.BuildStepId, format: tys.Form
 	error(`{reader} reads {crate} at {format}, but {crate} never reaches {format}`, 0)
 end
 
-const function dependencies_of(self: tys.Unit, array: { tys.Unit }?, seen: { [tys.Unit]: true? }?): { tys.Unit }
+const function dependencies_of(
+	self: configure_tys.Unit,
+	array: { configure_tys.Unit }?,
+	seen: { [configure_tys.Unit]: true? }?
+): { configure_tys.Unit }
 	seen, array = seen or {}, array or {}
 
 	for _, dependency in self.dependencies do
@@ -31,7 +39,10 @@ end
 
 const unit = {}
 
-function unit.dependency_hashes(self: tys.Unit, seen: { [tys.ArtifactHash]: true? }?): { [tys.ArtifactHash]: true? }
+function unit.dependency_hashes(
+	self: configure_tys.Unit,
+	seen: { [configure_tys.ArtifactHash]: true? }?
+): { [configure_tys.ArtifactHash]: true? }
 	seen = seen or {}
 
 	for _, dependency in self.dependencies do
@@ -42,18 +53,18 @@ function unit.dependency_hashes(self: tys.Unit, seen: { [tys.ArtifactHash]: true
 	return seen
 end
 
-function unit.latest(self: tys.Unit): tys.Artifact
+function unit.latest(self: configure_tys.Unit): configure_tys.Artifact
 	return self.artifacts[#self.artifacts]
 end
 
 function unit.inputs(
-	self: tys.Unit,
-	reader: tys.BuildStepId,
-	format: tys.Format,
+	self: configure_tys.Unit,
+	reader: configure_tys.BuildStepId,
+	format: configure_tys.Format,
 	include_transitives: boolean?
-): { tys.ArtifactHash }
-	const hashes: { tys.ArtifactHash } = {}
-	const crate_hashes: { [tys.CrateId]: tys.ArtifactHash } = {}
+): { configure_tys.ArtifactHash }
+	const hashes: { configure_tys.ArtifactHash } = {}
+	const crate_hashes: { [configure_tys.CrateId]: configure_tys.ArtifactHash } = {}
 
 	if include_transitives then
 		const dependencies = dependencies_of(self)
